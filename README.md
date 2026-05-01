@@ -1,83 +1,83 @@
-# gsplat-docker: Gaussian Splatting in Docker (ARM64 / Blackwell)
+# gsplat-docker: Gaussian Splatting を Docker で動かす (ARM64 / Blackwell)
 
-Docker-only setup for running [gsplat](https://github.com/nerfstudio-project/gsplat) (v1.5.3) on ARM64 NVIDIA GPUs (Grace Blackwell).
+[gsplat](https://github.com/nerfstudio-project/gsplat) (v1.5.3) を ARM64 NVIDIA GPU (Grace Blackwell) 上で Docker のみで実行するためのセットアップです。
 
-## Quick Start
+## クイックスタート
 
 ```bash
-# Build
+# ビルド
 docker build -t gsplat-arm64:latest .
 
-# Run (results are saved to ./results/)
+# 実行（結果は ./results/ に保存されます）
 docker run --gpus all --ipc=host \
   -v $(pwd)/results:/app/results \
   gsplat-arm64:latest
 
-# Or with Docker Compose
+# Docker Compose を使う場合
 docker compose up
 ```
 
 ---
 
-## Input / Output Overview
+## 入力 / 出力の概要
 
-### Test: `image_fitting.py`
+### テスト: `image_fitting.py`
 
-Fits 100,000 random 3D Gaussians to a target 2D image over 1000 iterations using differentiable rasterization.
+100,000個のランダムな3D Gaussianを、微分可能ラスタライゼーションを用いて2Dターゲット画像に1000イテレーションでフィッティングします。
 
-### Input
+### 入力
 
-| Item | Description |
-|------|-------------|
-| **Target image** | Synthetic 256x256 RGB image (generated in code, no external file needed) |
-| **Image pattern** | Top-left quadrant: red `(1,0,0)`, bottom-right quadrant: blue `(0,0,1)`, elsewhere: white `(1,1,1)` |
-| **Format** | In-memory `torch.Tensor`, shape `(256, 256, 3)`, dtype `float32`, range `[0, 1]` |
-| **Custom image** | Optionally pass `--img_path <path>` to use any `.png` / `.jpg` / `.bmp` file |
+| 項目 | 説明 |
+|------|------|
+| **ターゲット画像** | 合成 256x256 RGB 画像（コード内で生成、外部ファイル不要） |
+| **画像パターン** | 左上: 赤 `(1,0,0)`、右下: 青 `(0,0,1)`、その他: 白 `(1,1,1)` |
+| **データ形式** | メモリ上の `torch.Tensor`、shape `(256, 256, 3)`、dtype `float32`、値域 `[0, 1]` |
+| **カスタム画像** | `--img_path <パス>` で任意の `.png` / `.jpg` / `.bmp` ファイルを指定可能 |
 
-### Output
+### 出力
 
-| File | Format | Description |
-|------|--------|-------------|
-| `results/training.gif` | GIF89a, 256x256, 200 frames | Animated training progression (every 5th iteration) |
-| `results/first_frame.png` | PNG, 256x256, RGB | Iteration 0 — random Gaussians (blurry blob) |
-| `results/final_frame.png` | PNG, 256x256, RGB | Iteration 995 — converged result matching target |
+| ファイル | 形式 | 説明 |
+|----------|------|------|
+| `results/training.gif` | GIF89a, 256x256, 200フレーム | 学習過程のアニメーション（5イテレーションごと） |
+| `results/first_frame.png` | PNG, 256x256, RGB | イテレーション0 — ランダム初期化（ぼやけた塊） |
+| `results/final_frame.png` | PNG, 256x256, RGB | イテレーション995 — ターゲット画像とほぼ一致 |
 
-### Visual Result
+### 実行結果
 
-**Iteration 0 (random init) → Iteration 995 (converged)**
+**イテレーション0（ランダム初期化） → イテレーション995（収束）**
 
-| First Frame | Final Frame | Target |
-|:-----------:|:-----------:|:------:|
-| ![first](results/first_frame.png) | ![final](results/final_frame.png) | Red top-left, Blue bottom-right, White elsewhere |
+| 初期フレーム | 最終フレーム | ターゲット |
+|:------------:|:------------:|:----------:|
+| ![first](results/first_frame.png) | ![final](results/final_frame.png) | 左上が赤、右下が青、その他は白 |
 
-- **Loss**: 0.564 → 0.001 (MSE)
-- **Iterations**: 1000
-- **Gaussians**: 100,000
+- **損失値 (MSE)**: 0.564 → 0.001
+- **イテレーション数**: 1000
+- **Gaussian数**: 100,000
 
 ---
 
-## Prerequisites
+## 前提条件
 
-- Docker 29.3+ with Docker Compose v2
+- Docker 29.3 以上 + Docker Compose v2
 - [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html)
-- NVIDIA GPU with CUDA driver >= 12.8
-- Tested on: NVIDIA GB10 (Grace Blackwell, compute capability 12.0, ARM64)
+- CUDA ドライバ >= 12.8 の NVIDIA GPU
+- 動作確認環境: NVIDIA GB10 (Grace Blackwell, compute capability 12.0, ARM64)
 
-## Docker Image Details
+## Docker イメージの詳細
 
-| Property | Value |
-|----------|-------|
-| Base image | `nvcr.io/nvidia/pytorch:25.04-py3` |
+| 項目 | 値 |
+|------|-----|
+| ベースイメージ | `nvcr.io/nvidia/pytorch:25.04-py3` |
 | PyTorch | 2.7.0 |
 | CUDA Toolkit | 12.8 |
-| Architecture | aarch64 (ARM64) |
-| CUDA arch target | sm_120 (Blackwell) |
-| Image size | ~35 GB |
-| gsplat version | 1.5.3 |
+| アーキテクチャ | aarch64 (ARM64) |
+| CUDA arch ターゲット | sm_120 (Blackwell) |
+| イメージサイズ | 約 35 GB |
+| gsplat バージョン | 1.5.3 |
 
-## Custom Usage
+## カスタム実行
 
-### Fit a custom image
+### 任意の画像をフィッティングする
 
 ```bash
 docker run --gpus all --ipc=host \
@@ -87,7 +87,7 @@ docker run --gpus all --ipc=host \
   python examples/image_fitting.py --save_imgs --img_path /app/input.png
 ```
 
-### Adjust parameters
+### パラメータを調整する
 
 ```bash
 docker run --gpus all --ipc=host \
@@ -101,58 +101,58 @@ docker run --gpus all --ipc=host \
     --model_type 2dgs
 ```
 
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `--height` | 256 | Image height (pixels) |
-| `--width` | 256 | Image width (pixels) |
-| `--num_points` | 100000 | Number of Gaussians |
-| `--iterations` | 1000 | Training iterations |
-| `--lr` | 0.01 | Learning rate |
-| `--save_imgs` | False | Save training GIF |
-| `--img_path` | None | Path to custom target image (`.png`, `.jpg`, `.bmp`) |
-| `--model_type` | `3dgs` | Model type: `3dgs` or `2dgs` |
+| パラメータ | デフォルト値 | 説明 |
+|-----------|------------|------|
+| `--height` | 256 | 画像の高さ（ピクセル） |
+| `--width` | 256 | 画像の幅（ピクセル） |
+| `--num_points` | 100000 | Gaussian の数 |
+| `--iterations` | 1000 | 学習イテレーション数 |
+| `--lr` | 0.01 | 学習率 |
+| `--save_imgs` | False | 学習過程の GIF を保存する |
+| `--img_path` | None | カスタムターゲット画像のパス（`.png`, `.jpg`, `.bmp`） |
+| `--model_type` | `3dgs` | モデル種別: `3dgs` または `2dgs` |
 
-## File Structure
+## ファイル構成
 
 ```
 gsplat-docker-project/
-├── Dockerfile              # Multi-stage Docker build (NGC PyTorch base)
-├── docker-compose.yml      # Compose config with GPU access
-├── .dockerignore            # Build context exclusions
-├── requirements.txt         # Pinned Python dependencies
-├── setup.py                 # gsplat build script
-├── pyproject.toml           # Build system config
-├── gsplat/                  # gsplat library source + CUDA kernels
+├── Dockerfile              # Docker ビルド定義（NGC PyTorch ベース）
+├── docker-compose.yml      # GPU アクセス付き Compose 設定
+├── .dockerignore            # ビルドコンテキストの除外設定
+├── requirements.txt         # Python 依存パッケージ（バージョン固定）
+├── setup.py                 # gsplat ビルドスクリプト
+├── pyproject.toml           # ビルドシステム設定
+├── gsplat/                  # gsplat ライブラリソース + CUDA カーネル
 ├── examples/
-│   └── image_fitting.py     # Test script (2D Gaussian fitting)
-└── results/                 # Output directory (Docker volume mount)
-    ├── training.gif          # Animated training progression
-    ├── first_frame.png       # Iteration 0 snapshot
-    └── final_frame.png       # Final iteration snapshot
+│   └── image_fitting.py     # テストスクリプト（2D Gaussian フィッティング）
+└── results/                 # 出力ディレクトリ（Docker volume マウント）
+    ├── training.gif          # 学習過程のアニメーション
+    ├── first_frame.png       # イテレーション0 のスナップショット
+    └── final_frame.png       # 最終イテレーションのスナップショット
 ```
 
-## Rebuilding for Different GPUs
+## 別の GPU 向けにリビルドする
 
-To target a different GPU architecture, set `TORCH_CUDA_ARCH_LIST` at build time:
+ビルド時に `TORCH_CUDA_ARCH_LIST` を設定して、異なる GPU アーキテクチャに対応できます:
 
 ```bash
-# For Ampere (A100, RTX 3090)
+# Ampere (A100, RTX 3090) 向け
 docker build --build-arg TORCH_CUDA_ARCH_LIST="8.0" -t gsplat:ampere .
 
-# For Hopper (H100)
+# Hopper (H100) 向け
 docker build --build-arg TORCH_CUDA_ARCH_LIST="9.0" -t gsplat:hopper .
 ```
 
-## Notes
+## 注意事項
 
-- `--ipc=host` is recommended to avoid shared memory limits with large Gaussian counts
-- CUDA extensions are pre-built during `docker build` (no JIT compilation at runtime)
-- The GLM submodule (`gsplat/cuda/csrc/third_party/glm/`) must be populated before build
+- `--ipc=host` は、大量の Gaussian を扱う際の共有メモリ制限を回避するために推奨されます
+- CUDA 拡張は `docker build` 時に事前コンパイルされます（実行時の JIT コンパイルは不要）
+- GLM サブモジュール (`gsplat/cuda/csrc/third_party/glm/`) がビルド前に展開されている必要があります
 
-## Upstream
+## 上流リポジトリ
 
-Based on [nerfstudio-project/gsplat](https://github.com/nerfstudio-project/gsplat) v1.5.3 (Apache-2.0 License).
+[nerfstudio-project/gsplat](https://github.com/nerfstudio-project/gsplat) v1.5.3 (Apache-2.0 ライセンス) をベースにしています。
 
-## License
+## ライセンス
 
-Apache-2.0 (same as upstream gsplat)
+Apache-2.0（上流の gsplat と同一）
