@@ -1,0 +1,14 @@
+# Core runtime deps for gsplat image_fitting.py
+# Versions matched to nvcr.io/nvidia/pytorch:25.04-py3 baseline
+# (numpy, ninja, rich, Pillow, setuptools already present in base image)
+
+# Already in base image at matching versions - listed for documentation:
+# numpy==1.26.4
+# ninja==1.11.1.4
+# rich==13.9.4
+# Pillow==11.1.0
+# setuptools==78.1.0
+
+# Additional deps not in base image:
+jaxtyping==0.3.9
+tyro==0.9.17
